@@ -1,0 +1,15 @@
+# Ignore zip files
+*.zip
+
+# Node modules (if using Node.js)
+node_modules/
+
+# Environment files
+.env
+
+# VS Code settings
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
