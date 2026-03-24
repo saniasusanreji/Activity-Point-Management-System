@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:5.0
+    container_name: ktu-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: ktu-activity
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - ktu-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ktu-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGODB_URI: mongodb://mongodb:27017/ktu-activity
+      JWT_SECRET: your_jwt_secret_key_change_in_production
+      NODE_ENV: production
+    depends_on:
+      - mongodb
+    networks:
+      - ktu-network
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ktu-frontend
+    restart: always
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - ktu-network
+    environment:
+      REACT_APP_API_URL: http://backend:5000
+
+volumes:
+  mongodb_data:
+
+networks:
+  ktu-network:
+    driver: bridge
